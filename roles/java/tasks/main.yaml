@@ -1,0 +1,29 @@
+---
+- name: Uninstall OpenJDK 1.8.0
+  ansible.builtin.package:
+    name: java-1.8.0-openjdk-1:1.8.0.402.b06-2.fc40.x86_64
+    state: absent
+
+- name: Create Java directory
+  ansible.builtin.file:
+    path: /usr/lib/jvm
+    state: directory
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: Install OpenJDK
+  ansible.builtin.unarchive:
+    src: "{{ java_url }}"
+    dest: /usr/lib/jvm/
+    remote_src: true
+    list_files: true
+  register: extracted_files
+
+- name: Install Java to alternatives
+  community.general.alternatives:
+    name: java
+    path: "/usr/lib/jvm/{{ extracted_files.files | select('search', 'bin/java') | first }}"
+    link: /usr/bin/java
+    state: selected
+...

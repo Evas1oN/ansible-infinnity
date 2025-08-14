@@ -1,0 +1,22 @@
+---
+- name: Install Nginx
+  ansible.builtin.package:
+    name: nginx-2:1.26.3-1.fc40.x86_64
+    state: present
+
+- name: Enable nginx service
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Render index.html
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /usr/share/nginx/html/index.html
+    mode: "0755"
+    owner: root
+    group: root
+  notify:
+    - Restart nginx
+...

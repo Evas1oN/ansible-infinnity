@@ -1,0 +1,7 @@
+all:
+  children:
+    java:
+      hosts:
+        node1:
+          ansible_host: 172.20.0.1
+          ansible_port: 2200

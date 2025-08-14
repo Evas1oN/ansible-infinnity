@@ -1,0 +1,33 @@
+---
+- name: Master playbook
+  hosts: java
+  remote_user: vagrant
+  become: true
+  roles:
+    - role: init
+      tags:
+        - init
+        - never
+    - role: java
+    - role: nginx
+  post_tasks:
+    - name: Check Java version
+      ansible.builtin.command:
+        cmd: java --version
+      register: output_java_version
+
+    - name: Check html page
+      ansible.builtin.uri:
+        url: http://localhost
+        method: GET
+        return_content: true
+      register: output_html_page
+
+    - name: Print result
+      ansible.builtin.debug:
+        msg: "{{ item }}"
+      loop:
+        - "{{ output_java_version.stdout_lines }}"
+        - "{{ output_html_page.content }}"
+
+...
